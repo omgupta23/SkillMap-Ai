@@ -1,5 +1,22 @@
 const mongoose = require("mongoose");
 
+const activitySchema = new mongoose.Schema(
+  {
+    date: {
+      type: String,
+      required: true,
+    },
+    tasksCompleted: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -57,6 +74,11 @@ const userSchema = new mongoose.Schema(
     lastActivityDate: {
       type: String,
       default: null,
+    },
+
+    activityHistory: {
+      type: [activitySchema],
+      default: [],
     },
   },
   {

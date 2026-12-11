@@ -2,13 +2,12 @@ const Roadmap = require("../models/Roadmap");
 const User = require("../models/User");
 const { roadmapSchema } = require("../validators/roadmapValidator");
 const geminiClient = require("../config/gemini");
-const { updateStreak } = require("../utils/streakUtils");
+const { updateStreak, getDateKey } = require("../utils/streakUtils");
 
 const mongoose = require("mongoose");
 
 const generateRoadmap = async (req, res) => {
   try {
-    // Step 1: Validate user input
     const validation = roadmapSchema.safeParse(req.body);
 
     if (!validation.success) {
@@ -71,12 +70,14 @@ Important:
 - Use real, relevant learning resource URLs.
 - Return JSON only, without Markdown code fences.
 `;
+
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents: prompt,
     });
 
     const generatedText = response.text;
+
     const cleanedText = generatedText
       .replace(/```json/g, "")
       .replace(/```/g, "")
@@ -93,6 +94,7 @@ Important:
       totalWeeks,
       weeks: generatedRoadmap.weeks,
     });
+
     return res.status(201).json({
       success: true,
       message: "Career roadmap generated successfully",
@@ -238,7 +240,23 @@ const updateTaskProgress = async (req, res) => {
         throw new Error("User not found");
       }
 
+      const today = getDateKey();
+
+      const todayActivity = user.activityHistory.find(
+        (activity) => activity.date === today,
+      );
+
+      if (todayActivity) {
+        todayActivity.tasksCompleted += 1;
+      } else {
+        user.activityHistory.push({
+          date: today,
+          tasksCompleted: 1,
+        });
+      }
+
       await updateStreak(user);
+      await user.save();
     }
 
     return res.status(200).json({
