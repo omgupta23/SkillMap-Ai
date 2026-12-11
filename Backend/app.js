@@ -8,11 +8,13 @@ const app = express();
 const cookieParser = require("cookie-parser");
 const authRoutes = require("./src/routes/authRoutes");
 const roadmapRoutes = require("./src/routes/roadmapRoutes");
+const streakRoutes = require("./src/routes/streakRoutes");
 
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/roadmaps", roadmapRoutes);
+app.use("/api/streak", streakRoutes);
 
 app.get("/", (req, res) => {
   res.send("My srver run on port 5000");

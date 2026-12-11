@@ -1,6 +1,8 @@
 const Roadmap = require("../models/Roadmap");
+const User = require("../models/User");
 const { roadmapSchema } = require("../validators/roadmapValidator");
 const geminiClient = require("../config/gemini");
+const { updateStreak } = require("../utils/streakUtils");
 
 const mongoose = require("mongoose");
 
@@ -203,13 +205,17 @@ const updateTaskProgress = async (req, res) => {
     }
 
     let taskFound = false;
+    let newlyCompleted = false;
 
     for (const week of roadmap.weeks) {
       const task = week.tasks.id(taskId);
 
       if (task) {
+        newlyCompleted = completed && !task.completed;
+
         task.completed = completed;
         task.completedAt = completed ? new Date() : null;
+
         taskFound = true;
         break;
       }
@@ -221,8 +227,19 @@ const updateTaskProgress = async (req, res) => {
         message: "Task not found",
       });
     }
+
     calculateProgress(roadmap);
     await roadmap.save();
+
+    if (newlyCompleted) {
+      const user = await User.findById(req.user.id);
+
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      await updateStreak(user);
+    }
 
     return res.status(200).json({
       success: true,

@@ -39,14 +39,23 @@ const userSchema = new mongoose.Schema(
       min: 0,
     },
 
-    streak: {
+    currentStreak: {
       type: Number,
       default: 0,
-      min: 0,
     },
 
-    lastActive: {
-      type: Date,
+    longestStreak: {
+      type: Number,
+      default: 0,
+    },
+
+    totalActiveDays: {
+      type: Number,
+      default: 0,
+    },
+
+    lastActivityDate: {
+      type: String,
       default: null,
     },
   },
