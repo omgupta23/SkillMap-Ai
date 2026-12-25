@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  BrainCircuit, LayoutDashboard, Map asde Plus, LogOut, User,
+ BrainCircuit, LayoutDashboard, Plus, LogOut, User,
   Trash2, Flame, Trophy, CalendarDays, Check, ArrowRight,
 } from "lucide-react";
 
