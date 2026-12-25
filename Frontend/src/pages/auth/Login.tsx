@@ -1,10 +1,19 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BrainCircuit } from "lucide-react";
+import { ArrowRight, BrainCircuit, Check, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { loginUser } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
+
+const display = { fontFamily: "'Bricolage Grotesque', sans-serif" };
+const input =
+  "w-full mt-2 bg-[#171c33] border border-[#2a3152] rounded-2xl px-4 py-3 text-white outline-none focus:border-[#7c8cff] focus:ring-2 focus:ring-[#7c8cff]/40";
+
+const steps = [
+  { title: "Tell us your target role", done: true },
+  { title: "Get your week-by-week plan", done: true },
+  { title: "Finish tasks and reach your goal", done: false },
+];
 
 function Login() {
   const navigate = useNavigate();
@@ -12,12 +21,12 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
     setLoading(true);
 
@@ -31,85 +40,124 @@ function Login() {
         setError("User information not received from server.");
       }
     } catch (err: any) {
-      setError(
-        err.response?.data?.message || "Login failed. Please try again."
-      );
+      setError(err.response?.data?.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md bg-slate-900 p-8 rounded-2xl border border-slate-800">
+    <div
+      className="min-h-screen grid lg:grid-cols-2 bg-[#0f1326] text-white"
+      style={{ fontFamily: "'Figtree', sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap');`}</style>
 
-        <div className="flex justify-center mb-6">
-          <BrainCircuit size={42} className="text-blue-500" />
+      {/* Left: what the app does */}
+      <aside className="hidden lg:flex flex-col justify-between p-14 bg-[#7c8cff] text-[#0f1326]">
+        <div className="flex items-center gap-2 text-xl font-extrabold" style={display}>
+          <BrainCircuit size={30} /> SkillMap AI
         </div>
 
-        <h1 className="text-3xl font-bold text-white text-center">
-          Welcome Back
-        </h1>
+        <div>
+          <h2 className="text-5xl font-extrabold leading-tight max-w-md" style={display}>
+            Your dream role has a route
+          </h2>
+          <ol className="mt-10">
+            {steps.map((step, i) => (
+              <li key={step.title} className="relative flex items-center gap-4 pb-10 last:pb-0">
+                {i < steps.length - 1 && (
+                  <span className="absolute left-5 top-10 bottom-0 border-l-4 border-dashed border-[#0f1326]/40 -translate-x-1/2" />
+                )}
+                <span
+                  className={`w-10 h-10 shrink-0 rounded-full grid place-items-center font-semibold ${
+                    step.done ? "bg-[#0f1326] text-[#3ddc97]" : "bg-[#ffc857] ring-4 ring-white"
+                  }`}
+                >
+                  {step.done ? <Check size={20} /> : i + 1}
+                </span>
+                <span className="text-lg font-semibold">{step.title}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-        <p className="text-slate-400 text-center mt-2 mb-8">
-          Login to continue your learning journey.
-        </p>
+        <p className="font-medium">Learn one week at a time.</p>
+      </aside>
 
-        {error && (
-          <p className="text-red-400 text-sm mb-4 text-center">
-            {error}
+      {/* Right: form */}
+      <main className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <div className="flex lg:hidden items-center gap-2 mb-10 text-xl font-extrabold" style={display}>
+            <BrainCircuit className="text-[#ffc857]" size={30} /> SkillMap AI
+          </div>
+
+          <h1 className="text-4xl font-extrabold" style={display}>Welcome back</h1>
+          <p className="text-slate-400 mt-2 mb-8">Log in to continue your roadmap.</p>
+
+          {error && (
+            <p role="alert" className="rounded-2xl bg-red-500/10 text-red-300 px-4 py-3 mb-5">{error}</p>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <label className="block text-slate-300">
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={input}
+              />
+            </label>
+
+            <div>
+              <label htmlFor="password" className="text-slate-300">Password</label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className={`${input} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-4 top-1/2 translate-y-[-25%] text-slate-400 hover:text-white"
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 bg-[#ffc857] text-[#0f1326] py-3 rounded-full font-semibold hover:brightness-110 disabled:opacity-60"
+            >
+              {loading ? (
+                <><Loader2 size={18} className="animate-spin" /> Logging in...</>
+              ) : (
+                <>Log in <ArrowRight size={18} /></>
+              )}
+            </button>
+          </form>
+
+          <p className="text-slate-400 text-center mt-6">
+            Don’t have an account?{" "}
+            <Link to="/signup" className="text-[#ffc857] font-semibold hover:underline">
+              Sign up
+            </Link>
           </p>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-slate-300 mb-2">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-              className="w-full p-3 rounded-lg bg-slate-800 border border-slate-700 text-white outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-slate-300 mb-2">
-              Password
-            </label>
-
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-              className="w-full p-3 rounded-lg bg-slate-800 border border-slate-700 text-white outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white p-3 rounded-lg font-semibold transition"
-          >
-            {loading ? "Logging in..." : "Login"}
-            {!loading && <ArrowRight size={18} />}
-          </button>
-        </form>
-
-        <p className="text-slate-400 text-center mt-6">
-          Don't have an account?{" "}
-          <Link to="/signup" className="text-blue-400 hover:underline">
-            Sign up
-          </Link>
-        </p>
-
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -9,6 +9,7 @@ const cookieParser = require("cookie-parser");
 const authRoutes = require("./src/routes/authRoutes");
 const roadmapRoutes = require("./src/routes/roadmapRoutes");
 const streakRoutes = require("./src/routes/streakRoutes");
+const profileRoutes = require("./src/routes/profileRoutes");
 const cors = require("cors");
 
 app.use(
@@ -22,7 +23,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/roadmaps", roadmapRoutes);
 app.use("/api/streak", streakRoutes);
-
+app.use("/api/profile", profileRoutes);
 app.get("/", (req, res) => {
   res.send("My srver run on port 5000");
 });
