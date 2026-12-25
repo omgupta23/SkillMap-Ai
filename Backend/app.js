@@ -14,7 +14,11 @@ const cors = require("cors");
 
 app.use(
   cors({
-    origin: "https://skill-map-ai-zikx.vercel.app",
+    origin: [
+      "https://skill-map-ai-zikx.vercel.app",
+      "https://skillmap-ai-2-55uz.onrender.com",
+      "http://localhost:5173",
+    ],
 
     credentials: true,
   }),
